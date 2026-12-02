@@ -32,6 +32,11 @@ def main() -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     target = out_dir / "entry.txt"
     target.write_text(LINE + "\n", encoding="utf-8")
+    # The gate reads the file, not our variable: re-read it and confirm
+    # exactly one line landed on disk, with no stray whitespace.
+    written = target.read_text(encoding="utf-8")
+    if written != LINE + "\n" or written.strip() != LINE:
+        raise SystemExit("entry.txt on disk is not exactly the single entry line")
     print(f"Wrote {len(LINE)} characters to {target}")
 
 
